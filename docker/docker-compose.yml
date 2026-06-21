@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: omniguard_postgres
+    environment:
+      POSTGRES_USER: omniguard
+      POSTGRES_PASSWORD: omniguard_pass
+      POSTGRES_DB: omniguard
+    ports:
+      - "5433:5432"
+    volumes:
+      - omniguard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omniguard -d omniguard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: omniguard_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - omniguard_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  omniguard_pgdata:
+    name: omniguard_pgdata
+  omniguard_redisdata:
+    name: omniguard_redisdata
